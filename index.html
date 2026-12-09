@@ -216,6 +216,7 @@ const ago=t=>{const m=Math.round((Date.now()-t*1000)/60000);return m<60?m+"m ago
 let prof=ls.get("prof",{}),ptOk=ls.get("pt_ok",null),lastRemoved=null;
 const nm=t=>NAMES[t]||(prof[t]&&prof[t].name)||"";
 let key=ls.get("fh_key",""),wl=ls.get("wl",DEFAULT),data=ls.get("cache",{t:0,q:{},n:{},g:[],e:[]}),slow=ls.get("slow",{t:0,m:{},ins:{},rec:{}}),shares=ls.get("shares",{});
+const rng52=(q,m)=>{const lo=m["52WeekLow"],hi=m["52WeekHigh"],c=q&&q.c;return c&&lo>0&&hi>=lo&&c>=lo*.85&&c<=hi*1.15?{lo,hi}:null};
 const pct=v=>v==null||isNaN(v)?"–":`${v>=0?"+":""}${fmt(v,1)}%`,cls=v=>v==null||isNaN(v)?"":v>=0?"up":"dn";
 
 $("#today").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"America/New_York"})+" · Boston";
@@ -243,8 +244,9 @@ function renderAlerts(){
   const a=[],cut=Date.now()-14*864e5;
   for(const t of wl){const q=data.q[t]||{},m=slow.m[t]||{};
     if(q.c&&Math.abs(q.dp)>=3)a.push([Math.abs(q.dp)+100,t,`${q.dp>0?"Up":"Down"} ${fmt(Math.abs(q.dp),1)}% today to $${fmt(q.c)}`,cls(q.dp)]);
-    if(q.c&&m["52WeekLow"]&&q.c<=m["52WeekLow"]*1.05)a.push([90,t,`Within 5% of its 52‑week low ($${fmt(m["52WeekLow"])})`,"dn"]);
-    if(q.c&&m["52WeekHigh"]&&q.c>=m["52WeekHigh"]*.95)a.push([90,t,`Within 5% of its 52‑week high ($${fmt(m["52WeekHigh"])})`,"up"]);
+    const R=rng52(q,m);
+    if(R&&q.c<=R.lo*1.05)a.push([90,t,q.c<R.lo?`New 52‑week low (previous $${fmt(R.lo)})`:`Within 5% of its 52‑week low ($${fmt(R.lo)})`,"dn"]);
+    if(R&&q.c>=R.hi*.95)a.push([90,t,q.c>R.hi?`New 52‑week high (previous $${fmt(R.hi)})`:`Within 5% of its 52‑week high ($${fmt(R.hi)})`,"up"]);
     for(const x of (slow.ins[t]||[])){const v=Math.abs(x.change*(x.transactionPrice||0));if(v>=1e6&&new Date(x.filingDate)>=cut&&/^[PS]$/.test(x.transactionCode))a.push([50+Math.log10(v),t,`Insider ${x.transactionCode==="P"?"bought":"sold"} $${big(v)}: ${x.name} (${x.transactionDate})`,x.transactionCode==="P"?"up":"dn"])}
     const r=slow.rec[t]||[];if(r.length>1){const b=x=>x.strongBuy+x.buy,d=b(r[0])-b(r[1]);if(Math.abs(d)>=2)a.push([40,t,`${Math.abs(d)} ${d>0?"more":"fewer"} analysts rate it Buy than last month`,d>0?"up":"dn"])}}
   a.sort((x,y)=>y[0]-x[0]);
@@ -280,11 +282,11 @@ function renderHold(){
     const sp=PTS[t];
     const at=pt&&pt.targetMean?`$${fmt(pt.targetMean)}${vs(pt.targetMean)}<div class="small">range $${fmt(pt.targetLow,0)}–$${fmt(pt.targetHigh,0)}</div>`:sp?`$${fmt(sp[0])}${vs(sp[0])}<div class="small">range $${fmt(sp[1],0)}–$${fmt(sp[2],0)} · ${sp[3]} analysts · <a href="${safeUrl(sp[5])}" target="_blank" rel="noopener">as of ${esc(sp[4])}</a></div>`:`<span class="small">${ptOk===false?"No free source":"–"}</span>`;
     return `<tr><td><b>${esc(t)}</b></td><td class="n">${p?"$"+fmt(p):"–"}</td><td class="n">${at}</td><td class="n">${path?"$"+fmt(path)+vs(path):eps<=0?'<span class="small">No profits</span>':"–"}</td><td class="n">${gv?"$"+fmt(gv):eps<=0?'<span class="small">No profits</span>':"–"}</td><td class="n ${mos==null?"":mos>=0?"up":"dn"}">${mos==null?"–":mos>=0?fmt(mos,0)+"% below value":fmt(-mos,0)+"% above value"}</td></tr>`}).join("");
-  $("#hold").innerHTML=wl.map(t=>{const q=data.q[t]||{},m=(slow.m[t]||{});const lo=m["52WeekLow"],hi=m["52WeekHigh"];const pos=q.c&&hi>lo?Math.min(100,Math.max(0,(q.c-lo)/(hi-lo)*100)):null;const up=(q.dp||0)>=0;
+  $("#hold").innerHTML=wl.map(t=>{const q=data.q[t]||{},m=(slow.m[t]||{});const R=rng52(q,m),lo=R&&R.lo,hi=R&&R.hi;const pos=R&&hi>lo?Math.min(100,Math.max(0,(q.c-lo)/(hi-lo)*100)):null;const up=(q.dp||0)>=0;
   const row=(l,v)=>`<dt>${l}</dt><dd>${v}</dd>`;
   return `<div class="card"><div class="tk"><span class="sym">${esc(t)}</span><span class="nm">${esc(nm(t))}</span><button class="x" data-rm="${esc(t)}" aria-label="Remove ${esc(t)}">Remove</button></div>
   <div class="tk" style="margin-top:4px"><span class="px">${q.c?"$"+fmt(q.c):"–"}</span><span class="ch ${up?"up":"dn"}">${q.c?`${up?"+":""}${fmt(q.d)} (${up?"+":""}${fmt(q.dp)}%)`:""}</span></div>
-  ${pos!=null?`<div class="rng" title="52-week range"><i style="left:calc(${pos.toFixed(1)}% - 1px)"></i></div><div class="rl"><span>52w low $${fmt(lo)}</span><span>${fmt(100-q.c/hi*100,0)}% below high</span><span>$${fmt(hi)}</span></div>`:""}
+  ${!R&&q.c&&m["52WeekHigh"]?`<p class="small">52‑week range from the data source doesn't match the current price, so it's hidden.</p>`:""}${pos!=null?`<div class="rng" title="52-week range"><i style="left:calc(${pos.toFixed(1)}% - 1px)"></i></div><div class="rl"><span>52w low $${fmt(lo)}</span><span>${fmt(100-q.c/hi*100,0)}% below high</span><span>$${fmt(hi)}</span></div>`:""}
   <dl>${row("P/E (TTM)",fmt(m.peTTM??m.peBasicExclExtraTTM,1))}${row("P/B",fmt(m.pbQuarterly??m.pbAnnual,1))}${row("P/S (TTM)",fmt(m.psTTM,1))}${row("ROE (TTM)",m.roeTTM!=null?fmt(m.roeTTM,1)+"%":"–")}${row("Net margin",m.netProfitMarginTTM!=null?fmt(m.netProfitMarginTTM,1)+"%":"–")}${row("Rev growth YoY",m.revenueGrowthTTMYoy!=null?fmt(m.revenueGrowthTTMYoy,1)+"%":"–")}${row("Debt / equity",fmt(m["totalDebt/totalEquityQuarterly"],2))}${row("Market cap",m.marketCapitalization?"$"+big(m.marketCapitalization*1e6):"–")}</dl>
   <p class="small" style="margin:8px 0 0"><a href="https://finance.yahoo.com/quote/${encodeURIComponent(t)}" target="_blank" rel="noopener">Chart</a> · <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(t)}&type=&dateb=&owner=include&count=40" target="_blank" rel="noopener">SEC filings</a></p></div>`}).join("");
   $("#lastUp").textContent=data.t?"Updated "+new Date(data.t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}):"";
