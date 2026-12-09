@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Fuck It</title>
 <meta name="description" content="Personal value-investing desk: quotes, value metrics, company news, earnings dates and politics/macro headlines for a watchlist.">
-<meta name="theme-color" content="#101418">
+<meta name="theme-color" content="#686A6C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -19,20 +19,19 @@
    PICTURE: the holdings board itself: big price, day move, value bar from 52w low to high.
    COLOUR and TYPE: white / ink #101418, one warm yellow slab for the key event, green/red only for price moves. Manrope.
    LAYOUT: sticky tab bar; Brief, Holdings, News, Earnings, Politics, Notes, Settings. One column on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--sub:light-dark(#5b6570,#9aa6b2);--line:light-dark(#e4e8ec,#26303a);--card:light-dark(#f6f8fa,#161d24);--hi:#ffd84a;--hiink:#101418;--up:light-dark(#0a7a3d,#3ccf7a);--dn:light-dark(#c62828,#ff6b6b);--acc:light-dark(#1f5fbf,#7fb0ff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#686A6C;--ink:#fff;--sub:#eceded;--line:#7d7f81;--card:#3c3e40;--hi:#ffd84a;--hiink:#101418;--up:#5dff95;--dn:#ff7b7b;--acc:#d6e6ff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 a{color:var(--acc)}
 header{padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 0;max-width:1240px;margin:auto}
 h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:4px 0 2px;font-weight:800;text-wrap:balance}
-.meta{color:var(--sub);font-size:14px}
+.meta{color:var(--sub);font-size:14px;font-weight:600}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(4vw,16px);scrollbar-width:none}
 nav a{flex:none;padding:12px 12px;min-height:44px;text-decoration:none;color:var(--sub);font-weight:700;font-size:15px;border-bottom:3px solid transparent}
 nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
 main{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 60px}
 section[data-v]{display:none}section[data-v].on{display:block}
-h2{font-size:22px;margin:26px 0 10px;line-height:1.2}
+h2{font-weight:800;font-size:22px;margin:26px 0 10px;line-height:1.2}
 h3{font-size:17px;margin:0 0 4px}
 .slab{background:var(--hi);color:var(--hiink);padding:18px 20px;border-radius:6px}
 .slab b{font-size:clamp(22px,3.4vw,32px);line-height:1.1;display:block;margin:2px 0 6px}
@@ -48,24 +47,35 @@ h3{font-size:17px;margin:0 0 4px}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin:10px 0 0;font-size:14px}
 dt{color:var(--sub)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 ul.news{list-style:none;padding:0;margin:0}
-ul.news li{padding:12px 0;border-bottom:1px solid var(--line)}
-ul.news a{color:var(--ink);font-weight:700;text-decoration:none}ul.news a:hover{text-decoration:underline}
-.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 7px;border-radius:4px;background:var(--line);margin-right:6px}
-.small{font-size:13px;color:var(--sub)}
+ul.news li{padding:12px 14px;margin-bottom:8px;background:var(--card);border-radius:8px}
+ul.news a{color:var(--ink);font-weight:800;text-decoration:none}ul.news a.up{color:var(--up)}ul.news a.dn{color:var(--dn)}ul.news a:hover{text-decoration:underline}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:1px 7px;border-radius:4px;background:#5a5c5e;color:#fff;margin-right:6px}
+.small{font-size:13px;color:var(--sub);font-weight:600}.card .small,ul.news .small,td .small{color:#d9dadb}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
 button,.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button.on,button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.on,button.pri{background:var(--ink);color:#2b2d2f;border-color:var(--ink)}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,textarea,select{font:inherit;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input,textarea,select{font:inherit;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid #2c2e30;background:var(--card);color:var(--ink);width:100%}input::placeholder,textarea::placeholder{color:#b9bbbd}
 textarea{min-height:120px;resize:vertical}
 label{font-weight:700;display:block;margin:14px 0 6px}
-table{width:100%;border-collapse:collapse;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:8px}
 th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--sub)}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:#d9dadb}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 .note{border-left:3px solid var(--hi);padding:4px 0 4px 12px;margin:10px 0}
 .banner{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:12px 16px;margin-bottom:14px}
 .empty{color:var(--sub);padding:20px 0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:0 0 12px}
+.live{display:grid;gap:8px;margin-bottom:8px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 18px;background:var(--card);border-radius:10px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.lrow .sym{font-size:22px}.lrow .nm{display:block;font-size:13px;color:#d9dadb}
+.lp{font-size:24px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lc{min-width:96px;text-align:center;font-weight:800;font-size:17px;padding:6px 10px;border-radius:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lc.up{background:#1d6b3c;color:#fff}.lc.dn{background:#a32f2f;color:#fff}
+.lp small{display:block;font-size:13px;font-weight:700;text-align:right}.lp small.up{color:var(--up)}.lp small.dn{color:var(--dn)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#b9bbbd;margin-right:6px;vertical-align:1px}.dot.on{background:var(--up)}
+@media(prefers-reduced-motion:no-preference){.flash-up{animation:fu .8s}.flash-dn{animation:fd .8s}@keyframes fu{from{background:#2f8f55}}@keyframes fd{from{background:#c24545}}}
+@media(max-width:420px){.lrow{gap:4px 10px;padding:12px}.lrow .sym{font-size:19px}.lp{font-size:19px}.lc{min-width:78px;font-size:15px;padding:6px 8px}}
 .x{min-height:36px;padding:4px 10px;font-size:14px;margin-left:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){section[data-v].on{animation:f .18s ease-out}@keyframes f{from{opacity:.4}}}
@@ -79,7 +89,7 @@ th{font-size:13px;color:var(--sub)}td.n{text-align:right;white-space:nowrap;font
   <div class="meta" id="status">Loading…</div>
 </header>
 <nav id="nav">
-  <a href="#brief">Brief</a><a href="#holdings">Holdings</a><a href="#big">Big money</a><a href="#news">News</a><a href="#earnings">Earnings</a><a href="#politics">Politics &amp; macro</a><a href="#notes">Notes</a><a href="#settings">Settings</a>
+  <a href="#news">News</a><a href="#holdings">Holdings</a><a href="#brief">Brief</a><a href="#big">Big money</a><a href="#earnings">Earnings</a><a href="#politics">Politics &amp; macro</a><a href="#notes">Notes</a><a href="#settings">Settings</a>
 </nav>
 <main>
 <section data-v="brief">
@@ -95,7 +105,9 @@ th{font-size:13px;color:var(--sub)}td.n{text-align:right;white-space:nowrap;font
 </section>
 
 <section data-v="holdings">
-  <form id="addForm" class="chips" style="align-items:center"><input id="addT" placeholder="Add a stock, e.g. TSM" autocapitalize="characters" spellcheck="false" style="width:min(100%,240px)" aria-label="Ticker to add"><button class="pri" type="submit">Add</button><button type="button" id="refresh">Refresh now</button><span class="small" id="lastUp"></span></form>
+  <p class="meta" id="liveStat"><span class="dot"></span>Real-time prices start when your key is set</p>
+  <div class="live" id="live"></div>
+  <form id="addForm" class="chips" style="align-items:center;margin-top:14px"><input id="addT" placeholder="Add a stock, e.g. TSM" autocapitalize="characters" spellcheck="false" style="width:min(100%,240px)" aria-label="Ticker to add"><button class="pri" type="submit">Add</button><button type="button" id="refresh">Refresh now</button><span class="small" id="lastUp"></span></form>
   <p class="small" id="addMsg" aria-live="polite"></p>
   <div id="port"></div>
   <h2>Performance</h2>
@@ -120,6 +132,7 @@ th{font-size:13px;color:var(--sub)}td.n{text-align:right;white-space:nowrap;font
 </section>
 
 <section data-v="news">
+  <div class="legend"><span class="up">● Good news</span><span class="dn">● Bad news</span><span>● Neutral</span></div>
   <div class="chips" id="newsChips"></div>
   <ul class="news" id="newsList"></ul>
 </section>
@@ -222,8 +235,8 @@ const pct=v=>v==null||isNaN(v)?"–":`${v>=0?"+":""}${fmt(v,1)}%`,cls=v=>v==null
 $("#today").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"America/New_York"})+" · Boston";
 
 /* Router */
-const views=["brief","holdings","big","news","earnings","politics","notes","settings"];
-function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"brief";$$("section[data-v]").forEach(s=>s.classList.toggle("on",s.dataset.v===v));$$("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+v)&&a.setAttribute("aria-current","page"));}
+const views=["news","holdings","brief","big","earnings","politics","notes","settings"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"news";$$("section[data-v]").forEach(s=>s.classList.toggle("on",s.dataset.v===v));$$("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+v)&&a.setAttribute("aria-current","page"));}
 addEventListener("hashchange",route);
 
 /* Brief */
@@ -267,6 +280,25 @@ function renderBig(){
     return `<tr><td><b>${esc(t)}</b></td><td class="n">${b(c)}</td><td class="n">${c.hold}</td><td class="n">${s(c)}</td><td class="${d>0?"up":d<0?"dn":""}">${p?(d===0?"No change":`${d>0?"+":""}${d} Buy ratings`):"–"}</td></tr>`}).join("");
 }
 
+/* Live board */
+function renderLive(){
+  if(!key){$("#live").innerHTML=`<p class="empty">Add your free Finnhub key in <a href="#settings">Settings</a> to see live prices.</p>`;return}
+  $("#live").innerHTML=wl.map(t=>{const q=data.q[t]||{},up=(q.dp||0)>=0,has=q.c>0;
+    return `<div class="lrow" id="lr-${esc(t)}"><div><span class="sym">${esc(t)}</span><span class="nm">${esc(nm(t))}</span></div><div class="lp">${has?"$"+fmt(q.c):"–"}${has?`<small class="${up?"up":"dn"}">${up?"+":"−"}$${fmt(Math.abs(q.d))}</small>`:""}</div><div class="lc ${has?(up?"up":"dn"):""}">${has?`${up?"+":""}${fmt(q.dp)}%`:"–"}</div></div>`}).join("");
+}
+let ws=null,wsT=null,pend=new Set();
+function liveConnect(){
+  if(!key||ws)return;
+  try{ws=new WebSocket("wss://ws.finnhub.io?token="+encodeURIComponent(key))}catch{ws=null;return}
+  ws.onopen=()=>{for(const t of wl)ws.send(JSON.stringify({type:"subscribe",symbol:t}));$("#liveStat").innerHTML='<span class="dot on"></span>Live: prices update with every trade (shows the last price when the market is closed)'};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type!=="trade"||!Array.isArray(m.data))return;
+    for(const x of m.data){const q=data.q[x.s];if(!q||!(x.p>0))continue;const prev=q.c;q.c=x.p;if(q.pc){q.d=q.c-q.pc;q.dp=q.d/q.pc*100}if(prev!==q.c)pend.add(x.s+"|"+(q.c>prev?"up":"dn"))}
+    if(!wsT)wsT=setTimeout(flush,700)};
+  ws.onclose=()=>{ws=null;$("#liveStat").innerHTML='<span class="dot"></span>Reconnecting to live prices…';setTimeout(liveConnect,5000)};
+  ws.onerror=()=>{try{ws.close()}catch{}};
+}
+function flush(){wsT=null;renderLive();for(const k of pend){const[t,d]=k.split("|");const el=document.getElementById("lr-"+t);if(el){el.classList.remove("flash-up","flash-dn");void el.offsetWidth;el.classList.add("flash-"+d)}}pend.clear()}
+
 /* Holdings */
 function renderHold(){
   if(!key){$("#hold").innerHTML=`<p class="empty">Add your Finnhub key in <a href="#settings">Settings</a> to see live prices and value metrics.</p>`;return}
@@ -299,9 +331,14 @@ function renderNews(){
   if(!key){$("#newsList").innerHTML=`<li class="empty">Add your Finnhub key in <a href="#settings">Settings</a> for company news.</li>`;return}
   let items=[];for(const t of (newsSel==="ALL"?wl:[newsSel]))for(const n of (data.n[t]||[]))items.push({...n,_t:t});
   const seen=new Set();items=items.filter(n=>!seen.has(n.headline)&&seen.add(n.headline)).sort((a,b)=>b.datetime-a.datetime).slice(0,120);
-  $("#newsList").innerHTML=items.length?items.map(n=>`<li><span class="tag">${esc(n._t)}</span><a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a><div class="small">${esc(n.source)} · ${ago(n.datetime)}</div>${n.summary?`<div class="small">${esc(n.summary.slice(0,220))}${n.summary.length>220?"…":""}</div>`:""}</li>`).join(""):`<li class="empty">No news in the last 7 days.</li>`;
+  $("#newsList").innerHTML=items.length?items.map(n=>`<li><span class="tag">${esc(n._t)}</span><a class="${tone(n.headline)}" href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a><div class="small">${esc(n.source)} · ${ago(n.datetime)}</div>${n.summary?`<div class="small">${esc(n.summary.slice(0,220))}${n.summary.length>220?"…":""}</div>`:""}</li>`).join(""):`<li class="empty">No news in the last 7 days.</li>`;
 }
 $("#newsChips").addEventListener("click",e=>{const b=e.target.closest("[data-ns]");if(b){newsSel=b.dataset.ns;renderNews()}});
+
+/* Headline tone: simple keyword scoring, good = green, bad = red */
+const GOOD=/\b(beats?|beat expectations|tops?|surges?|soars?|jumps?|rall(y|ies|ied)|gains?|climbs?|rises?|record|upgrades?|upgraded|raises?|raised|boosts?|outperform\w*|buy rating|strong buy|wins?|won|selects?|selected|deal|partnership|contract|orders?|approv\w*|expands?|accretive|bullish|upside|rebounds?|breakout|all-time high|higher|profit\w*|growth|accelerat\w*)\b/gi;
+const BAD=/\b(miss(es|ed)?|falls?|fell|drops?|dropped|plunges?|plunged|slumps?|sinks?|tumbles?|slides?|slid|crash\w*|downgrades?|downgraded|cuts?|lowers?|lowered|warns?|warning|probe|investigation|lawsuit|sues?|sued|delays?|delayed|late filing|weakness\w*|smuggl\w*|ban(s|ned)?|restrict\w*|sanctions?|tariffs?|bearish|sell-?off|losses|loss|layoffs?|recall|fraud|subpoena|dilution|offering|concerns?|fears?|risk|lower|decline\w*|slowdown|resign\w*)\b/gi;
+const tone=t=>{const g=(t.match(GOOD)||[]).length,b=(t.match(BAD)||[]).length;return g>b?"up":b>g?"dn":""};
 
 /* Earnings */
 function renderEarn(){
@@ -317,7 +354,7 @@ function renderPol(){
   if(!key){$("#polList").innerHTML=`<li class="empty">Add your Finnhub key in <a href="#settings">Settings</a> for live politics and macro headlines. Key dates are on the Brief tab.</li>`;return}
   const items=(data.g||[]).map(n=>({...n,_k:Object.keys(PF).filter(k=>PF[k].test(n.headline+" "+(n.summary||"")))})).filter(n=>n._k.length&&(pSel==="all"||n._k.includes(pSel)));
   const lab={fed:"Fed",trade:"Trade",dc:"Washington"};
-  $("#polList").innerHTML=items.length?items.map(n=>`<li>${n._k.map(k=>`<span class="tag">${lab[k]}</span>`).join("")}<a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a><div class="small">${esc(n.source)} · ${ago(n.datetime)}</div></li>`).join(""):`<li class="empty">No matching headlines right now.</li>`;
+  $("#polList").innerHTML=items.length?items.map(n=>`<li>${n._k.map(k=>`<span class="tag">${lab[k]}</span>`).join("")}<a class="${tone(n.headline)}" href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a><div class="small">${esc(n.source)} · ${ago(n.datetime)}</div></li>`).join(""):`<li class="empty">No matching headlines right now.</li>`;
 }
 $$("[data-pf]").forEach(b=>b.addEventListener("click",()=>{pSel=b.dataset.pf;$$("[data-pf]").forEach(x=>x.classList.toggle("on",x===b));renderPol()}));
 
@@ -373,9 +410,10 @@ async function load(force){
   $("#status").textContent=`Live data from ${new Date(data.t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}`+(errs?` · ${errs} requests failed${lim?" (free plan limit is 60 a minute; tap Refresh in a minute)":""}`:"");
   $("#setMsg").textContent=errs?"":"Saved. Live data loaded.";
   renderAll();
+  if(!ws)liveConnect();else if(ws.readyState===1)for(const t of wl)ws.send(JSON.stringify({type:"subscribe",symbol:t}));
 }
 $("#refresh").addEventListener("click",()=>load(true));
-function renderAll(){renderBrief();renderBig();renderHold();renderNews();renderEarn();renderPol();renderNotes()}
+function renderAll(){renderLive();renderBrief();renderBig();renderHold();renderNews();renderEarn();renderPol();renderNotes()}
 route();renderAll();
 $("#status").textContent=key?"Live data loading…":"Live data off: add your free Finnhub key in Settings";
 load(false);
