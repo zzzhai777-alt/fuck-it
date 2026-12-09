@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fuck It</title>
+<meta name="description" content="Personal value-investing desk: quotes, value metrics, company news, earnings dates and politics/macro headlines for a watchlist.">
+<meta name="theme-color" content="#101418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm newspaper markets desk, facts first, nothing shouting.
+   IDEA: the morning markets page of a broadsheet, folded to your nine names.
+   PICTURE: the holdings board itself: big price, day move, value bar from 52w low to high.
+   COLOUR and TYPE: white / ink #101418, one warm yellow slab for the key event, green/red only for price moves. Manrope.
+   LAYOUT: sticky tab bar; Brief, Holdings, News, Earnings, Politics, Notes, Settings. One column on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--sub:light-dark(#5b6570,#9aa6b2);--line:light-dark(#e4e8ec,#26303a);--card:light-dark(#f6f8fa,#161d24);--hi:#ffd84a;--hiink:#101418;--up:light-dark(#0a7a3d,#3ccf7a);--dn:light-dark(#c62828,#ff6b6b);--acc:light-dark(#1f5fbf,#7fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+a{color:var(--acc)}
+header{padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 0;max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:4px 0 2px;font-weight:800;text-wrap:balance}
+.meta{color:var(--sub);font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;padding:0 max(4vw,16px);scrollbar-width:none}
+nav a{flex:none;padding:12px 12px;min-height:44px;text-decoration:none;color:var(--sub);font-weight:700;font-size:15px;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 60px}
+section[data-v]{display:none}section[data-v].on{display:block}
+h2{font-size:22px;margin:26px 0 10px;line-height:1.2}
+h3{font-size:17px;margin:0 0 4px}
+.slab{background:var(--hi);color:var(--hiink);padding:18px 20px;border-radius:6px}
+.slab b{font-size:clamp(22px,3.4vw,32px);line-height:1.1;display:block;margin:2px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.tk{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sym{font-weight:800;font-size:20px}.nm{color:var(--sub);font-size:13px}
+.px{font-size:30px;font-weight:800;white-space:nowrap}.ch{font-weight:700;white-space:nowrap}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.rng{height:6px;background:var(--line);border-radius:3px;position:relative;margin:10px 0 4px}
+.rng i{position:absolute;top:-4px;width:3px;height:14px;background:var(--ink);border-radius:2px}
+.rl{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin:10px 0 0;font-size:14px}
+dt{color:var(--sub)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+ul.news{list-style:none;padding:0;margin:0}
+ul.news li{padding:12px 0;border-bottom:1px solid var(--line)}
+ul.news a{color:var(--ink);font-weight:700;text-decoration:none}ul.news a:hover{text-decoration:underline}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 7px;border-radius:4px;background:var(--line);margin-right:6px}
+.small{font-size:13px;color:var(--sub)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+button,.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on,button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:120px;resize:vertical}
+label{font-weight:700;display:block;margin:14px 0 6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--sub)}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.note{border-left:3px solid var(--hi);padding:4px 0 4px 12px;margin:10px 0}
+.banner{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:12px 16px;margin-bottom:14px}
+.empty{color:var(--sub);padding:20px 0}
+.x{min-height:36px;padding:4px 10px;font-size:14px;margin-left:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){section[data-v].on{animation:f .18s ease-out}@keyframes f{from{opacity:.4}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="meta" id="today">Your morning value desk</div>
+  <h1>Fuck It</h1>
+  <div class="meta" id="status">Loading…</div>
+</header>
+<nav id="nav">
+  <a href="#brief">Brief</a><a href="#holdings">Holdings</a><a href="#big">Big money</a><a href="#news">News</a><a href="#earnings">Earnings</a><a href="#politics">Politics &amp; macro</a><a href="#notes">Notes</a><a href="#settings">Settings</a>
+</nav>
+<main>
+<section data-v="brief">
+  <div id="keyBanner"></div>
+  <div class="slab" id="slab"></div>
+  <h2>Big moves in your names</h2>
+  <ul class="news" id="alerts"></ul>
+  <h2>Dates to watch</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>When (ET)</th><th>Event</th><th>Why it matters</th></tr></thead><tbody id="dates"></tbody></table></div>
+  <h2>Your names, in one line each</h2>
+  <div class="grid" id="briefCards"></div>
+  <p class="small" id="briefAsOf"></p>
+</section>
+
+<section data-v="holdings">
+  <form id="addForm" class="chips" style="align-items:center"><input id="addT" placeholder="Add a stock, e.g. TSM" autocapitalize="characters" spellcheck="false" style="width:min(100%,240px)" aria-label="Ticker to add"><button class="pri" type="submit">Add</button><button type="button" id="refresh">Refresh now</button><span class="small" id="lastUp"></span></form>
+  <p class="small" id="addMsg" aria-live="polite"></p>
+  <div id="port"></div>
+  <h2>Performance</h2>
+  <div class="scroll"><table id="perf"><thead><tr><th>Ticker</th><th style="text-align:right">Today</th><th style="text-align:right">5 days</th><th style="text-align:right">Month to date</th><th style="text-align:right">3 months</th><th style="text-align:right">6 months</th><th style="text-align:right">Year to date</th><th style="text-align:right">1 year</th></tr></thead><tbody></tbody></table></div>
+  <h2>Price projections</h2>
+  <p class="small">Estimates, not advice. Analyst target is the Wall Street consensus 12‑month target: live if your Finnhub plan includes it, otherwise a dated snapshot I researched for your original holdings. Earnings path assumes the price moves with the last year's earnings growth and the P/E stays the same (growth capped at ±40%). Graham value is Benjamin Graham's formula EPS × (8.5 + 2g), with g the 5‑year EPS growth capped at 0–25%. Margin of safety is how far the price sits below that value.</p>
+  <div class="scroll"><table class="stack" id="proj"><thead><tr><th>Ticker</th><th style="text-align:right">Price</th><th style="text-align:right">Analyst target (12m)</th><th style="text-align:right">Earnings path (12m)</th><th style="text-align:right">Graham value</th><th style="text-align:right">Margin of safety</th></tr></thead><tbody></tbody></table></div>
+  <h2>Price and value metrics</h2>
+  <div class="grid" id="hold"></div>
+  <p class="small">Prices from Finnhub (free plan, about 15 minutes delayed). Value bar shows where the price sits between its 52‑week low and high.</p>
+</section>
+
+<section data-v="big">
+  <p>What the big holders and insiders are doing. Fund holdings come from quarterly SEC 13F filings, which are due 45 days after each quarter ends, so they are always 1.5 to 4.5 months old. Insider trades (Form 4) are filed within 2 business days and load live.</p>
+  <h2>Vanguard, BlackRock and Citadel</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Ticker</th><th>Latest 13F snapshot</th><th>Position history</th></tr></thead><tbody id="inst"></tbody></table></div>
+  <p class="small" id="instAsOf"></p>
+  <h2>Insider buying and selling, last 90 days</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Ticker</th><th>Who</th><th>Action</th><th style="text-align:right">Shares</th><th style="text-align:right">Price</th><th style="text-align:right">Value</th></tr></thead><tbody id="ins"></tbody></table></div>
+  <h2>Wall Street analyst ratings</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Ticker</th><th>Buy</th><th>Hold</th><th>Sell</th><th>Change vs last month</th></tr></thead><tbody id="recs"></tbody></table></div>
+</section>
+
+<section data-v="news">
+  <div class="chips" id="newsChips"></div>
+  <ul class="news" id="newsList"></ul>
+</section>
+
+<section data-v="earnings">
+  <p>Upcoming and recent earnings for your holdings, next 120 days and last 30 days.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Ticker</th><th>Time</th><th>EPS est.</th><th>EPS actual</th><th>Revenue est.</th><th>Revenue actual</th></tr></thead><tbody id="earn"></tbody></table></div>
+</section>
+
+<section data-v="politics">
+  <p>General market headlines filtered for the Fed, inflation, tariffs, export controls, China, Congress and the White House.</p>
+  <div class="chips"><button data-pf="all" class="on">All matches</button><button data-pf="fed">Fed &amp; inflation</button><button data-pf="trade">Trade &amp; China</button><button data-pf="dc">Washington</button></div>
+  <ul class="news" id="polList"></ul>
+</section>
+
+<section data-v="notes">
+  <p>Your investment thesis per company. Saved on this device only.</p>
+  <label for="noteSym">Company</label><select id="noteSym"></select>
+  <label for="noteTxt">Thesis, fair value, what would make you sell</label>
+  <textarea id="noteTxt" placeholder="e.g. Buy below 18x forward earnings. Sell if data center growth falls under 20%."></textarea>
+  <p class="small" id="noteSaved"></p>
+  <h2>All notes</h2><div id="noteAll"></div>
+</section>
+
+<section data-v="settings">
+  <div class="banner">
+    <h3>1. Get a free Finnhub key</h3>
+    <p>Sign up at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a> (free, no card). Copy the API key from your dashboard and paste it below. It is stored only in this browser, on this device, and is sent only to Finnhub.</p>
+  </div>
+  <form id="setForm">
+    <label for="key">Finnhub API key</label>
+    <input id="key" autocomplete="off" spellcheck="false" placeholder="paste key">
+    <label for="wl">Watchlist (comma separated tickers)</label>
+    <input id="wl" autocapitalize="characters" spellcheck="false">
+    <label for="sh">Shares you own (optional, e.g. NVDA 20, AMD 5)</label>
+    <input id="sh" spellcheck="false" placeholder="NVDA 20, AMD 5, MU 3">
+    <p class="small">Lets the Holdings tab show your position value and today's gain or loss. Saved on this device only.</p>
+    <p><button class="pri" type="submit">Save</button> <button type="button" id="resetWl">Reset to my 9 holdings</button></p>
+    <p class="small" id="setMsg"></p>
+  </form>
+  <div class="banner"><h3>2. Put it on your phone</h3><p>Open this page's web address in Safari (iPhone) or Chrome (Android), tap Share then “Add to Home Screen”. Paste your key once in Settings on the phone too.</p></div>
+</section>
+</main>
+
+<script>
+{
+const DEFAULT=["NVDA","AMD","MU","LITE","AAOI","MRVL","SNDK","LRCX","NVA"];
+const NAMES={NVDA:"Nvidia",AMD:"Advanced Micro Devices",MU:"Micron Technology",LITE:"Lumentum",AAOI:"Applied Optoelectronics",MRVL:"Marvell Technology",SNDK:"Sandisk",LRCX:"Lam Research",NVA:"Nova Minerals"};
+/* Researched brief, as of Dec 8–9 2026. Shown until live data loads, and always on the Brief tab. */
+const BRIEF={asOf:"Researched Dec 9, 2026 (before the open). Live data replaces prices once your key is set.",
+slab:{k:"Wednesday, Dec 9, 2:00 PM ET",t:"Fed decision: a quarter‑point hike is expected",d:"Markets price a move from 3.75–4.00% to 4.00–4.25% under Chair Kevin Warsh, with inflation at 3.7% and President Trump publicly pushing for cuts. Higher rates hit high‑multiple chip stocks hardest. Watch the 2027 rate projections and Warsh's press conference.",u:"https://www.fool.com/investing/2026/12/08/the-fed-meets-dec-9-here-are-3-things-investors-should-watch/"},
+dates:[
+["Wed Dec 9, 2:00 PM","Fed rate decision + projections","Rate hike expected; tone on 2027 sets the mood for growth stocks","https://www.money365.market/articles/fed-december-2026-meeting-preview"],
+["Wed Dec 9","Nvidia 10‑Q extension runs out","Late filing after the board probe; a miss could bring exchange notices","https://247wallst.com/investing/2026/12/05/nvidia-delays-its-10-q-and-says-past-internal-control-sign-offs-should-no-longer-be-relied-upon/"],
+["Thu Dec 10","November CPI","Inflation print the day after the Fed","https://www.money365.market/articles/fed-december-2026-meeting-preview"],
+["Thu Dec 10","Jensen Huang, closed House Intelligence hearing","More export‑control and China scrutiny for NVDA","https://247wallst.com/investing/2026/12/05/nvidia-delays-its-10-q-and-says-past-internal-control-sign-offs-should-no-longer-be-relied-upon/"],
+["Thu Dec 17, after close","Micron fiscal Q1 earnings","Gross margin vs the ~86.25% guide tells you if memory prices hold (also read‑through for SNDK)","https://fool.com/investing/2026/12/04/micron-reports-dec-17-the-memory-cycle-number-to-watch"],
+["Thu Dec 17","Commerce Sec. Lutnick due before Senate Banking","Export‑control policy for AI chips","https://www.aljazeera.com/news/2026/12/3/nvidia-ceo-jensen-huang-testifies-before-us-senate-key-takeaways"],
+["Wed Dec 23, 8:30 AM","November PCE + Q3 GDP (third estimate)","The Fed's preferred inflation gauge","https://www.money365.market/articles/fed-december-2026-meeting-preview"],
+["Jan 2027","New Congress (Democrats take control)","More hearings on chips, China and Nvidia expected","https://www.aljazeera.com/news/2026/12/3/nvidia-ceo-jensen-huang-testifies-before-us-senate-key-takeaways"],
+["Jan 2027","Lam Research Dec‑quarter results","Guide was about $8.6B revenue; China share expected lower","https://www.trefis.com/stock/lrcx/articles/631474/what-moved-lam-research-stock-on-thursday/2026-12-04"],
+["Feb 2027","Lumentum Dec‑quarter results","Trades on the Marvell deal ratio now","https://www.tikr.com/blog/lumentum-soars-6-with-marvell-as-chip-rally-and-stmicros-photonics-deal-lift-ai-optics"]],
+names:{
+NVDA:["High risk right now","Filed a late‑filing notice for its 10‑Q on Dec 4 and withdrew past internal‑control sign‑offs after a board probe of Taiwan shipments; Huang told the Senate on Dec 3 that its chips are being smuggled into China. Stock closed $138.81 on Dec 4 (−7.8%). Q3 revenue was $115.8B (+103%), Q4 guide $130B.","https://247wallst.com/investing/2026/12/05/nvidia-delays-its-10-q-and-says-past-internal-control-sign-offs-should-no-longer-be-relied-upon/"],
+AMD:["Waymo win","Waymo picked AMD's x86 embedded chips for its self‑driving computers (Dec 2); shares jumped 8.4% to $463.70 but remain ~29% below the Oct 6 high of $649. Last quarter: revenue $13.4B (+45%), data center $8.5B (+97%).","https://journalarta.com/en/2026/12/02/amd-shares-surge-8-4-after-waymo-chip-deal/"],
+MU:["Earnings Dec 17","Reports fiscal Q1 on Dec 17 after the close. Management guided adjusted gross margin to about 86.25% and called it the floor for fiscal 2027. Shares $665 on Dec 8; 52‑week range $222 to $1,255.","https://fool.com/investing/2026/12/04/micron-reports-dec-17-the-memory-cycle-number-to-watch"],
+LITE:["Being acquired by Marvell","Marvell agreed Nov 1 to buy Lumentum in an all‑stock deal: 4.5 MRVL shares per LITE share. On Dec 3 LITE traded about 15% below that implied value; close targeted by end of 2027. LITE now moves with MRVL.","https://www.tikr.com/blog/lumentum-soars-6-with-marvell-as-chip-rally-and-stmicros-photonics-deal-lift-ai-optics"],
+AAOI:["Big order, dilution","Disclosed a $2.2B hyperscaler supply deal for 800G/1.6T transceivers (Nov 24) and plans a $550M stock sale (Nov 18). Q3 revenue $270M (+128%); Q4 guide $385–420M. Still far below its Oct 28 price of $82.","https://247wallst.com/investing/2026/11/30/applied-optoelectronics-is-up-31-in-a-week-can-aaoi-stock-get-back-to-80/"],
+MRVL:["Record quarter","Q3 FY27 (reported Dec 1): revenue $3.16B (+52%), adjusted EPS $1.11. Q4 guide $3.90B ±5% and adjusted EPS $1.47. Filing the S‑4 for the Lumentum deal; targets adjusted EPS above $35 by FY2031 combined.","https://investor.marvell.com/news-events/press-releases/detail/1045/marvell-technology-inc-reports-third-quarter-of-fiscal-year-2027-financial-results-and-provides-update-on-lumentum-transaction"],
+SNDK:["Rebounding","Citi reiterated Buy with a $262.50 target on Nov 30, citing AI storage demand; the stock was under $90 then and about $101 by Dec 4. 52‑week range $24.94 to $294.30. Micron's Dec 17 report is the next read on NAND pricing.","https://fool.com/investing/2026/11/30/why-sandisk-stock-jumped-on-monday"],
+LRCX:["Equipment bounce","Rose 5.9% on Dec 3 to about $211 after Applied Materials said customer spending is unchanged. Still about half its June 30 high near $433. December‑quarter revenue guide about $8.6B; results in January.","https://www.trefis.com/stock/lrcx/articles/631474/what-moved-lam-research-stock-on-thursday/2026-12-04"],
+NVA:["Antimony permits in hand","Got final Alaska permits (Oct 27) for a 3‑year pilot antimony project, targeting production in 2027 under a $43.4M Department of War award ($23.9M received). Cash $17.8M at Sep 30 and a going‑concern warning in its audit: dilution risk.","https://finviz.com/news/422478/nova-minerals-reports-strong-quarterly-progress-secures-final-antimony-permits-advancing-towards-2027-production"]}};
+
+const INST={asOf:"Q3 2026 13F filings (quarter ended Sep 30, 2026; Citadel filed Nov 16). Citadel's options are mostly market‑making and hedges, not a bet on the stock. Vanguard and BlackRock are mostly index funds: their buying and selling largely follows fund inflows and index weights.",
+src:[["13F.finance: Citadel Q3 2026","https://13f.finance/fund/citadel"],["KuCoin News: Q3 13F and Nvidia","https://www.kucoin.com/news/flash/2026-q3-13f-filings-reveal-major-institutional-divergence-on-nvidia-and-tech-stocks"],["HoldingsIntel: LRCX holders","https://www.holdingsintel.com/stocks/LRCX"]],
+t:{NVDA:"Citadel trimmed its common stake by about 1.17M shares (−1.3%), to about $2.7B, and cut both call (−3%) and put (−17%) options.",
+AMD:"Citadel added call options (+26%) and put options (+6%).",
+MU:"Citadel cut put options (−19%) and added calls (+6%), a more bullish tilt.",
+MRVL:"Citadel added to its position (about $829M).",
+SNDK:"Citadel added calls (+26%) and puts (+5%).",
+LRCX:"BlackRock held about $43.5B and Vanguard Capital Management about $26.9B at Sep 30."}};
+/* Analyst consensus 12-month targets (S&P Global via StockAnalysis), researched snapshot: [avg, low, high, analysts, as of, url] */
+const PTS={NVDA:[236.59,130,369,64,"Dec 7","https://stockanalysis.com/stocks/nvda/forecast/"],AMD:[649.89,525,1250,54,"Nov 25","https://stockanalysis.com/stocks/amd/forecast/"],MU:[1500,361,3000,49,"Dec 4","https://stockanalysis.com/stocks/mu/forecast/"],LITE:[1026,638,1400,26,"Dec 2","https://stockanalysis.com/stocks/lite/forecast/"],AAOI:[160,92,220,6,"Oct 15","https://stockanalysis.com/stocks/aaoi/forecast/"],MRVL:[256.05,145,370,42,"Dec 2","https://stockanalysis.com/stocks/mrvl/forecast/"],SNDK:[244.96,85,375,25,"Nov 27","https://stockanalysis.com/stocks/sndk/forecast/"],LRCX:[362.10,255,500,34,"Nov 9","https://stockanalysis.com/stocks/lrcx/forecast/"]};
+const CIK={Vanguard:"0000102909",BlackRock:"0002012383",Citadel:"0001423053"};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||"")?u:"#";
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d};
+const fmt=(n,dp=2)=>n==null||isNaN(n)?"–":Number(n).toLocaleString("en-US",{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const big=n=>{if(n==null||isNaN(n))return"–";const a=Math.abs(n);return a>=1e12?fmt(n/1e12,2)+"T":a>=1e9?fmt(n/1e9,2)+"B":a>=1e6?fmt(n/1e6,1)+"M":fmt(n,0)};
+const ago=t=>{const m=Math.round((Date.now()-t*1000)/60000);return m<60?m+"m ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"};
+let prof=ls.get("prof",{}),ptOk=ls.get("pt_ok",null),lastRemoved=null;
+const nm=t=>NAMES[t]||(prof[t]&&prof[t].name)||"";
+let key=ls.get("fh_key",""),wl=ls.get("wl",DEFAULT),data=ls.get("cache",{t:0,q:{},n:{},g:[],e:[]}),slow=ls.get("slow",{t:0,m:{},ins:{},rec:{}}),shares=ls.get("shares",{});
+const pct=v=>v==null||isNaN(v)?"–":`${v>=0?"+":""}${fmt(v,1)}%`,cls=v=>v==null||isNaN(v)?"":v>=0?"up":"dn";
+
+$("#today").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"America/New_York"})+" · Boston";
+
+/* Router */
+const views=["brief","holdings","big","news","earnings","politics","notes","settings"];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):"brief";$$("section[data-v]").forEach(s=>s.classList.toggle("on",s.dataset.v===v));$$("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.hash==="#"+v)&&a.setAttribute("aria-current","page"));}
+addEventListener("hashchange",route);
+
+/* Brief */
+function renderBrief(){
+  const s=BRIEF.slab;
+  $("#slab").innerHTML=`<div>${esc(s.k)}</div><b>${esc(s.t)}</b><div>${esc(s.d)} <a style="color:inherit" href="${safeUrl(s.u)}" target="_blank" rel="noopener">Source</a></div>`;
+  $("#dates").innerHTML=BRIEF.dates.map(d=>`<tr><td style="white-space:nowrap">${esc(d[0])}</td><td><b>${esc(d[1])}</b></td><td>${esc(d[2])} <a href="${safeUrl(d[3])}" target="_blank" rel="noopener">Source</a></td></tr>`).join("");
+  $("#briefCards").innerHTML=wl.map(t=>{const b=BRIEF.names[t],q=data.q[t];const ch=q&&q.c?`<span class="ch ${q.dp>=0?"up":"dn"}">${q.dp>=0?"+":""}${fmt(q.dp)}%</span>`:"";
+    return `<div class="card"><div class="tk"><span class="sym">${esc(t)}</span>${ch}</div><div class="nm">${esc(nm(t))}</div>${b?`<h3 style="margin-top:8px">${esc(b[0])}</h3><p style="margin:0">${esc(b[1])}</p><p class="small"><a href="${safeUrl(b[2])}" target="_blank" rel="noopener">Source</a></p>`:`<p class="small">No researched note yet. See the News tab.</p>`}</div>`}).join("");
+  $("#briefAsOf").textContent=BRIEF.asOf;
+  renderAlerts();
+  $("#keyBanner").innerHTML=key?"":`<div class="banner"><b>Live data is off.</b> Add your free Finnhub key in <a href="#settings">Settings</a> to load prices, news and earnings.</div>`;
+}
+
+/* Big-move alerts */
+function renderAlerts(){
+  if(!key){$("#alerts").innerHTML=`<li class="empty">Turns on with your Finnhub key: moves over 3% today, prices near 52‑week highs or lows, insider trades over $1M, and analyst rating shifts.</li>`;return}
+  const a=[],cut=Date.now()-14*864e5;
+  for(const t of wl){const q=data.q[t]||{},m=slow.m[t]||{};
+    if(q.c&&Math.abs(q.dp)>=3)a.push([Math.abs(q.dp)+100,t,`${q.dp>0?"Up":"Down"} ${fmt(Math.abs(q.dp),1)}% today to $${fmt(q.c)}`,cls(q.dp)]);
+    if(q.c&&m["52WeekLow"]&&q.c<=m["52WeekLow"]*1.05)a.push([90,t,`Within 5% of its 52‑week low ($${fmt(m["52WeekLow"])})`,"dn"]);
+    if(q.c&&m["52WeekHigh"]&&q.c>=m["52WeekHigh"]*.95)a.push([90,t,`Within 5% of its 52‑week high ($${fmt(m["52WeekHigh"])})`,"up"]);
+    for(const x of (slow.ins[t]||[])){const v=Math.abs(x.change*(x.transactionPrice||0));if(v>=1e6&&new Date(x.filingDate)>=cut&&/^[PS]$/.test(x.transactionCode))a.push([50+Math.log10(v),t,`Insider ${x.transactionCode==="P"?"bought":"sold"} $${big(v)}: ${x.name} (${x.transactionDate})`,x.transactionCode==="P"?"up":"dn"])}
+    const r=slow.rec[t]||[];if(r.length>1){const b=x=>x.strongBuy+x.buy,d=b(r[0])-b(r[1]);if(Math.abs(d)>=2)a.push([40,t,`${Math.abs(d)} ${d>0?"more":"fewer"} analysts rate it Buy than last month`,d>0?"up":"dn"])}}
+  a.sort((x,y)=>y[0]-x[0]);
+  $("#alerts").innerHTML=a.length?a.slice(0,15).map(x=>`<li><span class="tag">${esc(x[1])}</span><span class="${x[3]}" style="font-weight:700">${esc(x[2])}</span></li>`).join(""):`<li class="empty">No big moves right now.</li>`;
+}
+
+/* Big money */
+function renderBig(){
+  const lk=(t,f)=>`<a href="https://www.holdingsintel.com/filers/${CIK[f]}/positions/${encodeURIComponent(t)}" target="_blank" rel="noopener">${f}</a>`;
+  $("#inst").innerHTML=wl.map(t=>`<tr><td><b>${esc(t)}</b></td><td>${esc(INST.t[t]||"No Q3 change found in free sources. Use the links.")}</td><td style="white-space:nowrap">${lk(t,"Vanguard")} · ${lk(t,"BlackRock")} · ${lk(t,"Citadel")}</td></tr>`).join("");
+  $("#instAsOf").innerHTML=esc(INST.asOf)+" Sources: "+INST.src.map(x=>`<a href="${safeUrl(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(", ");
+  if(!key){$("#ins").innerHTML=$("#recs").innerHTML=`<tr><td colspan="7" class="empty">Add your Finnhub key in <a href="#settings">Settings</a>.</td></tr>`;return}
+  const cut=Date.now()-90*864e5,rows=[];
+  for(const t of wl)for(const x of (slow.ins[t]||[]))if(/^[PS]$/.test(x.transactionCode)&&new Date(x.transactionDate)>=cut)rows.push({...x,_t:t});
+  rows.sort((a,b)=>b.transactionDate.localeCompare(a.transactionDate));
+  $("#ins").innerHTML=rows.length?rows.slice(0,80).map(x=>{const v=Math.abs(x.change*(x.transactionPrice||0));return `<tr><td style="white-space:nowrap">${esc(x.transactionDate)}</td><td><b>${esc(x._t)}</b></td><td>${esc(x.name)}</td><td class="${x.transactionCode==="P"?"up":"dn"}" style="font-weight:700">${x.transactionCode==="P"?"Bought":"Sold"}</td><td class="n">${fmt(Math.abs(x.change),0)}</td><td class="n">${x.transactionPrice?"$"+fmt(x.transactionPrice):"–"}</td><td class="n">${v?"$"+big(v):"–"}</td></tr>`}).join(""):`<tr><td colspan="7" class="empty">No open‑market insider buys or sells in the last 90 days.</td></tr>`;
+  $("#recs").innerHTML=wl.map(t=>{const r=slow.rec[t]||[];if(!r.length)return `<tr><td><b>${esc(t)}</b></td><td colspan="4" class="small">No analyst data</td></tr>`;const c=r[0],p=r[1],b=x=>x.strongBuy+x.buy,s=x=>x.sell+x.strongSell,d=p?b(c)-b(p):0;
+    return `<tr><td><b>${esc(t)}</b></td><td class="n">${b(c)}</td><td class="n">${c.hold}</td><td class="n">${s(c)}</td><td class="${d>0?"up":d<0?"dn":""}">${p?(d===0?"No change":`${d>0?"+":""}${d} Buy ratings`):"–"}</td></tr>`}).join("");
+}
+
+/* Holdings */
+function renderHold(){
+  if(!key){$("#hold").innerHTML=`<p class="empty">Add your Finnhub key in <a href="#settings">Settings</a> to see live prices and value metrics.</p>`;return}
+  $("#perf tbody").innerHTML=wl.map(t=>{const q=data.q[t]||{},m=slow.m[t]||{};const c=v=>`<td class="n ${cls(v)}">${pct(v)}</td>`;return `<tr><td><b>${esc(t)}</b></td>${c(q.dp)}${c(m["5DayPriceReturnDaily"])}${c(m.monthToDatePriceReturnDaily)}${c(m["13WeekPriceReturnDaily"])}${c(m["26WeekPriceReturnDaily"])}${c(m.yearToDatePriceReturnDaily)}${c(m["52WeekPriceReturnDaily"])}</tr>`}).join("");
+  let tv=0,td=0;for(const t of wl){const n=shares[t],q=data.q[t];if(n&&q&&q.c){tv+=n*q.c;td+=n*(q.d||0)}}
+  $("#port").innerHTML=tv?`<div class="slab"><div>Your positions</div><b>$${fmt(tv)}</b><div>${td>=0?"Up":"Down"} $${fmt(Math.abs(td))} today (${pct(td/(tv-td)*100)})</div></div>`:`<p class="small">Add how many shares you own in <a href="#settings">Settings</a> to see your total value and today's gain or loss.</p>`;
+  $("#proj tbody").innerHTML=wl.map(t=>{const q=data.q[t]||{},m=slow.m[t]||{},pt=(slow.pt||{})[t],p=q.c;
+    const eps=m.epsTTM??m.epsBasicExclExtraItemsTTM??m.epsInclExtraItemsTTM,g1=m.epsGrowthTTMYoy,g5=m.epsGrowth5Y;
+    const path=p&&g1!=null&&eps>0?p*(1+Math.max(-40,Math.min(40,g1))/100):null;
+    const gv=eps>0?eps*(8.5+2*Math.max(0,Math.min(25,g5??0))):null;
+    const mos=gv&&p?(gv-p)/gv*100:null;
+    const vs=v=>v&&p?` <span class="small ${cls(v-p)}">(${pct((v-p)/p*100)})</span>`:"";
+    const sp=PTS[t];
+    const at=pt&&pt.targetMean?`$${fmt(pt.targetMean)}${vs(pt.targetMean)}<div class="small">range $${fmt(pt.targetLow,0)}–$${fmt(pt.targetHigh,0)}</div>`:sp?`$${fmt(sp[0])}${vs(sp[0])}<div class="small">range $${fmt(sp[1],0)}–$${fmt(sp[2],0)} · ${sp[3]} analysts · <a href="${safeUrl(sp[5])}" target="_blank" rel="noopener">as of ${esc(sp[4])}</a></div>`:`<span class="small">${ptOk===false?"No free source":"–"}</span>`;
+    return `<tr><td><b>${esc(t)}</b></td><td class="n">${p?"$"+fmt(p):"–"}</td><td class="n">${at}</td><td class="n">${path?"$"+fmt(path)+vs(path):eps<=0?'<span class="small">No profits</span>':"–"}</td><td class="n">${gv?"$"+fmt(gv):eps<=0?'<span class="small">No profits</span>':"–"}</td><td class="n ${mos==null?"":mos>=0?"up":"dn"}">${mos==null?"–":mos>=0?fmt(mos,0)+"% below value":fmt(-mos,0)+"% above value"}</td></tr>`}).join("");
+  $("#hold").innerHTML=wl.map(t=>{const q=data.q[t]||{},m=(slow.m[t]||{});const lo=m["52WeekLow"],hi=m["52WeekHigh"];const pos=q.c&&hi>lo?Math.min(100,Math.max(0,(q.c-lo)/(hi-lo)*100)):null;const up=(q.dp||0)>=0;
+  const row=(l,v)=>`<dt>${l}</dt><dd>${v}</dd>`;
+  return `<div class="card"><div class="tk"><span class="sym">${esc(t)}</span><span class="nm">${esc(nm(t))}</span><button class="x" data-rm="${esc(t)}" aria-label="Remove ${esc(t)}">Remove</button></div>
+  <div class="tk" style="margin-top:4px"><span class="px">${q.c?"$"+fmt(q.c):"–"}</span><span class="ch ${up?"up":"dn"}">${q.c?`${up?"+":""}${fmt(q.d)} (${up?"+":""}${fmt(q.dp)}%)`:""}</span></div>
+  ${pos!=null?`<div class="rng" title="52-week range"><i style="left:calc(${pos.toFixed(1)}% - 1px)"></i></div><div class="rl"><span>52w low $${fmt(lo)}</span><span>${fmt(100-q.c/hi*100,0)}% below high</span><span>$${fmt(hi)}</span></div>`:""}
+  <dl>${row("P/E (TTM)",fmt(m.peTTM??m.peBasicExclExtraTTM,1))}${row("P/B",fmt(m.pbQuarterly??m.pbAnnual,1))}${row("P/S (TTM)",fmt(m.psTTM,1))}${row("ROE (TTM)",m.roeTTM!=null?fmt(m.roeTTM,1)+"%":"–")}${row("Net margin",m.netProfitMarginTTM!=null?fmt(m.netProfitMarginTTM,1)+"%":"–")}${row("Rev growth YoY",m.revenueGrowthTTMYoy!=null?fmt(m.revenueGrowthTTMYoy,1)+"%":"–")}${row("Debt / equity",fmt(m["totalDebt/totalEquityQuarterly"],2))}${row("Market cap",m.marketCapitalization?"$"+big(m.marketCapitalization*1e6):"–")}</dl>
+  <p class="small" style="margin:8px 0 0"><a href="https://finance.yahoo.com/quote/${encodeURIComponent(t)}" target="_blank" rel="noopener">Chart</a> · <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(t)}&type=&dateb=&owner=include&count=40" target="_blank" rel="noopener">SEC filings</a></p></div>`}).join("");
+  $("#lastUp").textContent=data.t?"Updated "+new Date(data.t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}):"";
+}
+
+/* News */
+let newsSel="ALL";
+function renderNews(){
+  $("#newsChips").innerHTML=["ALL",...wl].map(t=>`<button data-ns="${esc(t)}" class="${t===newsSel?"on":""}">${t==="ALL"?"All holdings":esc(t)}</button>`).join("");
+  if(!key){$("#newsList").innerHTML=`<li class="empty">Add your Finnhub key in <a href="#settings">Settings</a> for company news.</li>`;return}
+  let items=[];for(const t of (newsSel==="ALL"?wl:[newsSel]))for(const n of (data.n[t]||[]))items.push({...n,_t:t});
+  const seen=new Set();items=items.filter(n=>!seen.has(n.headline)&&seen.add(n.headline)).sort((a,b)=>b.datetime-a.datetime).slice(0,120);
+  $("#newsList").innerHTML=items.length?items.map(n=>`<li><span class="tag">${esc(n._t)}</span><a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a><div class="small">${esc(n.source)} · ${ago(n.datetime)}</div>${n.summary?`<div class="small">${esc(n.summary.slice(0,220))}${n.summary.length>220?"…":""}</div>`:""}</li>`).join(""):`<li class="empty">No news in the last 7 days.</li>`;
+}
+$("#newsChips").addEventListener("click",e=>{const b=e.target.closest("[data-ns]");if(b){newsSel=b.dataset.ns;renderNews()}});
+
+/* Earnings */
+function renderEarn(){
+  if(!key){$("#earn").innerHTML=`<tr><td colspan="7" class="empty">Add your Finnhub key to load the earnings calendar. Known dates are on the Brief tab.</td></tr>`;return}
+  const today=ymd(new Date());const rows=(data.e||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  $("#earn").innerHTML=rows.length?rows.map(r=>`<tr style="${r.date>=today?"":"opacity:.7"}"><td style="white-space:nowrap"><b>${esc(r.date)}</b></td><td><b>${esc(r.symbol)}</b></td><td>${{bmo:"Before open",amc:"After close",dmh:"During day"}[r.hour]||"–"}</td><td class="n">${fmt(r.epsEstimate)}</td><td class="n ${r.epsActual!=null&&r.epsEstimate!=null?(r.epsActual>=r.epsEstimate?"up":"dn"):""}">${fmt(r.epsActual)}</td><td class="n">${r.revenueEstimate?"$"+big(r.revenueEstimate):"–"}</td><td class="n">${r.revenueActual?"$"+big(r.revenueActual):"–"}</td></tr>`).join(""):`<tr><td colspan="7" class="empty">No earnings found in this window.</td></tr>`;
+}
+
+/* Politics & macro */
+const PF={fed:/\b(fed|fomc|warsh|powell|rate (hike|cut)|interest rate|inflation|cpi|pce|jobs report|payrolls|treasur(y|ies)|yields?)\b/i,trade:/\b(tariffs?|export controls?|china|beijing|taiwan|sanctions?|entity list|smuggl\w*|trade war|rare earths?|antimony)\b/i,dc:/\b(congress|senate|house|white house|trump|lawmakers?|hearing|lutnick|commerce department|regulators?|sec|ftc|doj|bill)\b/i};
+let pSel="all";
+function renderPol(){
+  if(!key){$("#polList").innerHTML=`<li class="empty">Add your Finnhub key in <a href="#settings">Settings</a> for live politics and macro headlines. Key dates are on the Brief tab.</li>`;return}
+  const items=(data.g||[]).map(n=>({...n,_k:Object.keys(PF).filter(k=>PF[k].test(n.headline+" "+(n.summary||"")))})).filter(n=>n._k.length&&(pSel==="all"||n._k.includes(pSel)));
+  const lab={fed:"Fed",trade:"Trade",dc:"Washington"};
+  $("#polList").innerHTML=items.length?items.map(n=>`<li>${n._k.map(k=>`<span class="tag">${lab[k]}</span>`).join("")}<a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a><div class="small">${esc(n.source)} · ${ago(n.datetime)}</div></li>`).join(""):`<li class="empty">No matching headlines right now.</li>`;
+}
+$$("[data-pf]").forEach(b=>b.addEventListener("click",()=>{pSel=b.dataset.pf;$$("[data-pf]").forEach(x=>x.classList.toggle("on",x===b));renderPol()}));
+
+/* Notes */
+let notes=ls.get("notes",{});
+function renderNotes(){
+  const cur=$("#noteSym").value;$("#noteSym").innerHTML=wl.map(t=>`<option ${t===cur?"selected":""}>${esc(t)}</option>`).join("");
+  $("#noteTxt").value=(notes[$("#noteSym").value]||{}).t||"";
+  const all=wl.filter(t=>notes[t]&&notes[t].t);
+  $("#noteAll").innerHTML=all.length?all.map(t=>`<div class="note"><b>${esc(t)}</b> <span class="small">saved ${esc(new Date(notes[t].at).toLocaleDateString())}</span><div style="white-space:pre-wrap">${esc(notes[t].t)}</div></div>`).join(""):`<p class="empty">No notes yet. Write down why you own each name and at what price you would sell.</p>`;
+}
+$("#noteSym").addEventListener("change",renderNotes);
+let nt;$("#noteTxt").addEventListener("input",()=>{clearTimeout(nt);nt=setTimeout(()=>{notes[$("#noteSym").value]={t:$("#noteTxt").value,at:Date.now()};ls.set("notes",notes);$("#noteSaved").textContent="Saved";renderNotesList()},500)});
+function renderNotesList(){const v=$("#noteTxt").value,s=$("#noteSym").value;renderNotes();$("#noteSym").value=s;$("#noteTxt").value=v}
+
+/* Settings */
+$("#key").value=key;$("#wl").value=wl.join(", ");$("#sh").value=Object.entries(shares).map(([k,v])=>k+" "+v).join(", ");
+$("#setForm").addEventListener("submit",e=>{e.preventDefault();key=$("#key").value.trim();wl=[...new Set($("#wl").value.toUpperCase().split(/[\s,]+/).filter(Boolean))].slice(0,25);ls.set("fh_key",key);ls.set("wl",wl);shares={};for(const m of $("#sh").value.toUpperCase().matchAll(/([A-Z.]+)\s*[:=]?\s*([\d.]+)/g))shares[m[1]]=parseFloat(m[2]);ls.set("shares",shares);slow.t=0;$("#wl").value=wl.join(", ");$("#setMsg").textContent="Saved. Loading live data…";renderAll();load(true)});
+$("#resetWl").addEventListener("click",()=>{$("#wl").value=DEFAULT.join(", ")});
+
+/* Add / remove stocks */
+function saveWl(){ls.set("wl",wl);$("#wl").value=wl.join(", ")}
+$("#addForm").addEventListener("submit",async e=>{e.preventDefault();const t=$("#addT").value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,"");if(!t)return;
+  if(wl.includes(t)){$("#addMsg").textContent=t+" is already on your list.";return}
+  if(wl.length>=20){$("#addMsg").textContent="The free data plan handles up to 20 stocks. Remove one first.";return}
+  if(key){$("#addMsg").textContent="Looking up "+t+"…";try{const r=await fh("stock/profile2",{symbol:t});if(!r||!r.name){$("#addMsg").textContent="Couldn't find "+t+" on US exchanges. Check the ticker.";return}prof[t]=r;ls.set("prof",prof)}catch{}}
+  wl.push(t);saveWl();$("#addT").value="";$("#addMsg").textContent=`Added ${t}${nm(t)?" ("+nm(t)+")":""}. Loading its data…`;renderAll();await load(true);$("#addMsg").textContent=`Added ${t}.`});
+$("#hold").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const t=b.dataset.rm,i=wl.indexOf(t);lastRemoved=[t,i];wl.splice(i,1);saveWl();renderAll();$("#addMsg").innerHTML=`Removed ${esc(t)}. <button type="button" id="undo" class="x">Undo</button>`});
+$("#addMsg").addEventListener("click",e=>{if(e.target.id==="undo"&&lastRemoved){wl.splice(lastRemoved[1],0,lastRemoved[0]);saveWl();$("#addMsg").textContent="Restored "+lastRemoved[0]+".";lastRemoved=null;renderAll();load(false)}});
+
+/* Data */
+async function fh(path,params){const u=new URL("https://finnhub.io/api/v1/"+path);for(const[k,v]of Object.entries(params))u.searchParams.set(k,v);u.searchParams.set("token",key);const r=await fetch(u);if(r.status===401||r.status===403)throw new Error("auth");if(r.status===429)throw new Error("limit");if(!r.ok)throw new Error("http "+r.status);return r.json()}
+let busy=false;
+/* Free plan: 60 calls/minute. Run a few at a time; prices/news every 10 min, metrics/insiders/ratings every 6 h. */
+async function pool(jobs,n=6){let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<jobs.length){const j=jobs[i++];await j()}}))}
+async function load(force){
+  if(!key||busy)return;
+  const slowAll=force&&Date.now()-slow.t>30*60e3||Date.now()-slow.t>6*3600e3,slowList=slowAll?wl:wl.filter(t=>!slow.m[t]);
+  const needFast=force||Date.now()-data.t>10*60e3,needSlow=slowList.length>0;
+  if(!needFast&&!needSlow){$("#status").textContent="Live data from "+new Date(data.t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});return}
+  busy=true;$("#status").textContent="Loading live data…";
+  const from=ymd(addDays(-7)),to=ymd(new Date());let errs=0,auth=false,lim=false;
+  const nd=needFast?{t:Date.now(),q:{},n:{},g:[],e:[]}:data,ns=needSlow?{t:slowAll?Date.now():slow.t,m:{...slow.m},ins:{...slow.ins},rec:{...slow.rec},pt:{...(slow.pt||{})}}:slow;
+  const J=(path,params,ok)=>()=>fh(path,params).then(ok).catch(e=>{if(path==="stock/price-target"&&e.message==="auth"){ptOk=false;ls.set("pt_ok",false);return}errs++;if(e.message==="auth"&&path==="quote")auth=true;if(e.message==="limit")lim=true});
+  const jobs=[];
+  if(needFast){for(const t of wl){jobs.push(J("quote",{symbol:t},r=>nd.q[t]=r));jobs.push(J("company-news",{symbol:t,from,to},r=>nd.n[t]=Array.isArray(r)?r.slice(0,40):[]))}
+    jobs.push(J("news",{category:"general"},r=>nd.g=Array.isArray(r)?r:[]));
+    jobs.push(J("calendar/earnings",{from:ymd(addDays(-30)),to:ymd(addDays(120))},r=>{const s=new Set(wl);nd.e=(r.earningsCalendar||[]).filter(x=>s.has(x.symbol))}));}
+  if(needSlow)for(const t of slowList){if(!NAMES[t]&&!prof[t])jobs.push(J("stock/profile2",{symbol:t},r=>{if(r&&r.name){prof[t]=r;ls.set("prof",prof)}}));if(ptOk!==false)jobs.push(J("stock/price-target",{symbol:t},r=>{if(r&&r.targetMean){ns.pt[t]=r;ptOk=true;ls.set("pt_ok",true)}}));jobs.push(J("stock/metric",{symbol:t,metric:"all"},r=>ns.m[t]=r.metric||{}));jobs.push(J("stock/insider-transactions",{symbol:t,from:ymd(addDays(-90))},r=>ns.ins[t]=(r.data||[]).slice(0,60)));jobs.push(J("stock/recommendation",{symbol:t},r=>ns.rec[t]=Array.isArray(r)?r.slice(0,2):[]))}
+  await pool(jobs);busy=false;
+  if(auth){$("#status").textContent="Your Finnhub key was refused. Check it in Settings.";$("#setMsg").textContent="Finnhub refused this key.";return}
+  if(needFast){data=nd;ls.set("cache",data)}if(needSlow){if(lim)ns.t=0;for(const k of["m","ins","rec","pt"])for(const t of Object.keys(ns[k]))if(!wl.includes(t))delete ns[k][t];slow=ns;ls.set("slow",slow)}
+  $("#status").textContent=`Live data from ${new Date(data.t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}`+(errs?` · ${errs} requests failed${lim?" (free plan limit is 60 a minute; tap Refresh in a minute)":""}`:"");
+  $("#setMsg").textContent=errs?"":"Saved. Live data loaded.";
+  renderAll();
+}
+$("#refresh").addEventListener("click",()=>load(true));
+function renderAll(){renderBrief();renderBig();renderHold();renderNews();renderEarn();renderPol();renderNotes()}
+route();renderAll();
+$("#status").textContent=key?"Live data loading…":"Live data off: add your free Finnhub key in Settings";
+load(false);
+setInterval(()=>{if(document.visibilityState==="visible")load(false)},5*60e3);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load(false)});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
