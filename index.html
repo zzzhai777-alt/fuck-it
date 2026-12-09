@@ -6,9 +6,9 @@
 <title>Fuck It</title>
 <meta name="description" content="Personal value-investing desk: quotes, value metrics, company news, earnings dates and politics/macro headlines for a watchlist.">
 <meta name="theme-color" content="#686A6C">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest?v=5">
+<link rel="icon" href="viper.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="viper-512.png?v=5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -419,7 +419,7 @@ $("#status").textContent=key?"Live data loading…":"Live data off: add your fre
 load(false);
 setInterval(()=>{if(document.visibilityState==="visible")load(false)},5*60e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")load(false)});
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol==="https:"){let r=!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!r){r=true;location.reload()}});navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(g=>g.update()).catch(()=>{})}
 }
 </script>
 </body>
